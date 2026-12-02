@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#392467">
+  <meta name="description" content="Ders notlarını çevrimdışı zihin haritasına, hiyerarşiye veya akış şemasına dönüştür.">
+  <title>Not Diyagramı</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./ikon-192.png">
+  <link rel="stylesheet" href="./stil.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="ust">
+    <div class="sayfa baslik">
+      <img src="./ikon.svg" width="54" height="54" alt="">
+      <div>
+        <h1>Not Diyagramı</h1>
+        <p>Ders notlarını görsel bir özete dönüştür.</p>
+      </div>
+    </div>
+  </header>
+  <main class="sayfa">
+    <div class="calisma">
+      <section class="editor panel" aria-labelledby="notlar-baslik">
+        <h2 id="notlar-baslik"><label for="notlar">Notlar</label></h2>
+        <p id="not-yardim" class="yardim">Başlıklar, maddeler ve girintiler diyagramın yapısını belirler.</p>
+        <textarea id="notlar" maxlength="100000" aria-describedby="not-yardim" placeholder="Ders notlarını buraya yaz veya yapıştır…" spellcheck="false"></textarea>
+        <div class="editor-alt">
+          <label for="ornek">Örnek yükle</label>
+          <select id="ornek">
+            <option value="">Bir örnek seç</option>
+            <option value="hucre">Hücre organelleri</option>
+            <option value="fotosentez">Fotosentezin evreleri</option>
+            <option value="odev">Bir ödevi teslim etme adımları</option>
+          </select>
+          <button type="button" id="geri-al" hidden>Geri al</button>
+        </div>
+      </section>
+
+      <section class="cikti panel" aria-labelledby="cikti-baslik">
+        <div class="cikti-ust">
+          <h2 id="cikti-baslik">Diyagram</h2>
+          <fieldset>
+            <legend>Diyagram türü</legend>
+            <div class="turler">
+              <label><input type="radio" name="tur" value="zihin" checked> Zihin haritası</label>
+              <label><input type="radio" name="tur" value="hiyerarsi"> Hiyerarşi</label>
+              <label><input type="radio" name="tur" value="akis"> Akış</label>
+            </div>
+          </fieldset>
+        </div>
+        <div id="diyagram" class="diyagram" role="region" aria-label="Diyagram önizlemesi">
+          <p id="bos-diyagram">Not yazdığında veya bir örnek seçtiğinde diyagram burada görünür.</p>
+        </div>
+        <div class="cikti-alt">
+          <div class="dugmeler">
+            <button type="button" id="svg-indir" class="birincil" disabled>SVG indir</button>
+            <button type="button" id="png-indir" disabled>PNG indir</button>
+            <button type="button" id="yazdir" disabled>Yazdır</button>
+            <button type="button" id="taslak-kopyala" disabled>Taslağı kopyala</button>
+          </div>
+          <p id="diyagram-durum" class="yardim" role="status"></p>
+          <div id="taslak-secenek" hidden>
+            <label for="taslak-panoya">Kopyalanabilir taslak</label>
+            <textarea id="taslak-panoya" rows="4" readonly></textarea>
+          </div>
+          <details id="metin-taslagi" hidden>
+            <summary>Metin olarak taslak</summary>
+            <ul id="taslak-listesi"></ul>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel claude" aria-labelledby="claude-baslik">
+      <h2 id="claude-baslik">Claude ile düzenle</h2>
+      <p class="yardim">İstemi kopyalayıp Claude'da kullan. Ardından yanıtı buraya yapıştır ve notundaki alıntılarla doğrula.</p>
+      <div class="dugmeler">
+        <button type="button" id="claude-ac" disabled>Claude'da aç</button>
+        <a id="claude-baglanti" href="https://claude.ai/new" target="_blank" rel="noopener" hidden>Claude'u yeni sekmede aç</a>
+      </div>
+      <div id="istem-secenek" hidden>
+        <label for="istem">Kopyalanabilir istem</label>
+        <textarea id="istem" rows="5" readonly></textarea>
+      </div>
+      <label for="yanit">Claude'un yanıtını yapıştır</label>
+      <textarea id="yanit" rows="4" maxlength="100000" placeholder="Claude'un JSON yanıtını buraya yapıştır…"></textarea>
+      <p id="yanit-durum" class="yardim" role="status"></p>
+      <div id="dogrulama" hidden>
+        <ul id="dogrulanamayanlar" aria-label="Doğrulanamayan etiketler"></ul>
+        <label class="onay" id="tumunu-ekle-etiket"><input id="tumunu-ekle" type="checkbox"> Doğrulanamayanları da ekle</label>
+        <div><button type="button" id="uygula" class="birincil">Diyagrama uygula</button></div>
+      </div>
+    </section>
+
+    <section class="gizlilik" aria-labelledby="gizlilik-baslik">
+      <h2 id="gizlilik-baslik">Gizlilik</h2>
+      <p class="yardim">Diyagram tarayıcında oluşturulur. İstemi Claude'a kendin yapıştırdığında notların Claude ile paylaşılır. Aşağıdaki kutuyu işaretlersen notların bu tarayıcıda saklanır.</p>
+      <div class="dugmeler">
+        <label class="onay"><input id="sakla" type="checkbox"> Notlarımı bu tarayıcıda sakla</label>
+        <button type="button" id="veri-sil">Verilerimi sil</button>
+      </div>
+      <p id="veri-durum" class="yardim" role="status"></p>
+    </section>
+  </main>
+  <footer class="sayfa">
+    <p>Sayfa bir kez açıldıktan sonra çevrimdışı da çalışır.</p>
+    <a href="https://oguzhankaygin.github.io/ogrenci-proje-baslangic/#araclar">Diğer ücretsiz öğrenci araçları</a>
+  </footer>
+</body>
+</html>

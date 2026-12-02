@@ -1,0 +1,17 @@
+{
+  "name": "Not Diyagramı",
+  "short_name": "Not Diyagramı",
+  "description": "Ders notlarını zihin haritasına, hiyerarşiye veya akış şemasına dönüştür.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f6fc",
+  "theme_color": "#392467",
+  "icons": [
+    {"src": "ikon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -65,10 +65,13 @@ test('100 KB kötü niyetli not ve tür önerisi 200 ms altında tamamlanır', (
   for (const metin of ['a'.repeat(100_000), '{'.repeat(100_000), '-\n'.repeat(50_000),
     '- x\n'.repeat(25_000), ' '.repeat(99_998) + '-x',
     '1'.repeat(99_998) + '.x', '# Kök\n' + ' '.repeat(99_990) + '- x']) {
+    // Isınma çağrısı: ilk çağrıdaki JIT derlemesi ölçüme girmesin (yük altında yanlış alarm veriyordu).
+    oneriTur(ayristir(metin).agac, metin);
     const basla = performance.now();
     const { agac } = ayristir(metin);
     oneriTur(agac, metin);
-    assert.ok(performance.now() - basla < 200);
+    const sure = performance.now() - basla;
+    assert.ok(sure < 200, `${JSON.stringify(metin.slice(0, 6))}: ${sure.toFixed(1)} ms`);
   }
 });
 

@@ -2,6 +2,7 @@ import { agacTanTaslak, ayristir, METIN_SINIRI, oneriTur } from './lib/outline.j
 import { yerlesim } from './lib/layout.js';
 import { dosyaAdi, SVG_NS, svgDizgisi, svgModeli } from './lib/svg.js';
 import { istemOlustur, kaynaklariDogrula, yanitAyristir, yanitTanAgac } from './lib/claude.js';
+import { notDosyasiOku } from './lib/not-dosya.js';
 import { ORNEKLER } from './lib/ornekler.js';
 
 const al = id => document.getElementById(id);
@@ -109,7 +110,41 @@ function saklamayiGuncelle(sil = false) {
   }
 }
 
+const dosyaDurum = al('dosya-durum');
+let okumaSirasi = 0;
+
+function okumayiIptalEt() {
+  okumaSirasi++;
+  dosyaDurum.textContent = '';
+}
+
+al('not-dosya').addEventListener('change', async olay => {
+  const secim = olay.currentTarget;
+  const dosya = secim.files[0];
+  if (!dosya) return;
+  secim.value = '';
+  const sira = ++okumaSirasi;
+  dosyaDurum.textContent = 'Dosya okunuyor…';
+  try {
+    const veri = await notDosyasiOku(dosya);
+    if (sira !== okumaSirasi) return;
+    if (notlar.value && !window.confirm('Mevcut notların dosyadaki metinle değiştirilsin mi?')) {
+      dosyaDurum.textContent = 'Mevcut notların korundu.';
+      return;
+    }
+    notuDegistir(veri.metin);
+    const mesajlar = [veri.kip === 'slayt' ? 'PDF slayt olarak açıldı.' :
+      veri.tur === 'pdf' ? 'PDF belge olarak açıldı.' : 'Notlar dosyadan açıldı.'];
+    if (veri.atlananSayfa) mesajlar.push(veri.atlananSayfa + ' sayfa atlandı.');
+    if (veri.kisaltildi) mesajlar.push('Metin 100.000 karakterle sınırlandı.');
+    dosyaDurum.textContent = mesajlar.join(' ');
+  } catch (hata) {
+    if (sira === okumaSirasi) dosyaDurum.textContent = hata.message;
+  }
+});
+
 function notuDegistir(metin, tur = null) {
+  okumayiIptalEt();
   notlar.value = metin;
   sabitTur = tur;
   saklamayiGuncelle();
@@ -127,6 +162,7 @@ try {
 }
 
 notlar.addEventListener('input', () => {
+  okumayiIptalEt();
   saklamayiGuncelle();
   clearTimeout(bekleyenCizim);
   bekleyenCizim = setTimeout(ciz, 300);

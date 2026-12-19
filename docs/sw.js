@@ -1,7 +1,7 @@
-const ONBELLEK = 'not-diyagrami-v1';
+const ONBELLEK = 'not-diyagrami-v2';
 const ZORUNLU_DOSYALAR = [
   './', './index.html', './stil.css', './app.js', './sw.js',
-  './lib/outline.js', './lib/layout.js', './lib/svg.js', './lib/claude.js', './lib/ornekler.js',
+  './lib/not-dosya.js', './lib/outline.js', './lib/layout.js', './lib/svg.js', './lib/claude.js', './lib/ornekler.js',
   './manifest.webmanifest', './ikon.svg',
 ];
 const ISTEGE_BAGLI_DOSYALAR = ['./.nojekyll', './ikon-192.png', './ikon-512.png'];
@@ -35,7 +35,8 @@ self.addEventListener('fetch', olay => {
     } catch {
       return (await caches.match(istek, { cacheName: ONBELLEK, ignoreSearch: true })) ?? Response.error();
     }
-    if (yanit.ok) {
+    const htmlVendor = adres.pathname.includes('/lib/vendor/') && /text\/html/i.test(yanit.headers.get('content-type'));
+    if (yanit.ok && !htmlVendor) {
       try {
         const onbellek = await caches.open(ONBELLEK);
         await onbellek.put(istek, yanit.clone());

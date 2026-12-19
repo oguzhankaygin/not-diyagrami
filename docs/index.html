@@ -27,6 +27,9 @@
       <section class="editor panel" aria-labelledby="notlar-baslik">
         <h2 id="notlar-baslik"><label for="notlar">Notlar</label></h2>
         <p id="not-yardim" class="yardim">Başlıklar, maddeler ve girintiler diyagramın yapısını belirler.</p>
+        <label for="not-dosya">Notları dosyadan aç (PDF, Word .docx, .md, .txt)</label>
+        <input id="not-dosya" type="file" accept=".pdf,.docx,.md,.txt" aria-describedby="dosya-durum">
+        <p id="dosya-durum" class="yardim" role="status"></p>
         <textarea id="notlar" maxlength="100000" aria-describedby="not-yardim" placeholder="Ders notlarını buraya yaz veya yapıştır…" spellcheck="false"></textarea>
         <div class="editor-alt">
           <label for="ornek">Örnek yükle</label>

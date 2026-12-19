@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 const dosya = yol => new URL(yol, new URL('../docs/', import.meta.url));
 const oku = yol => readFileSync(dosya(yol), 'utf8');
 
-test('service worker tüm site dosyalarını listeler ve eksik PNG ile kurulabilir', async () => {
+test('service worker vendor dışındaki site dosyalarını listeler ve eksik PNG ile kurulabilir', async () => {
   const olaylar = {};
   const onbellekte = [];
   const ekle = async yol => {
@@ -17,7 +17,7 @@ test('service worker tüm site dosyalarını listeler ve eksik PNG ile kurulabil
   runInNewContext(kod, {
     self: { addEventListener: (ad, olay) => { olaylar[ad] = olay; }, skipWaiting: async () => {} },
     caches: { open: async ad => {
-      assert.equal(ad, 'not-diyagrami-v1');
+      assert.equal(ad, 'not-diyagrami-v2');
       return { addAll: yollar => Promise.all(yollar.map(ekle)), add: ekle };
     } },
   });
@@ -25,7 +25,7 @@ test('service worker tüm site dosyalarını listeler ve eksik PNG ile kurulabil
   const pngler = ['./ikon-192.png', './ikon-512.png'];
   for (const png of pngler) assert.ok(kod.includes(png));
   const liste = ['./', ...readdirSync(dosya('./'), { recursive: true, withFileTypes: true })
-    .filter(oge => oge.isFile()).map(oge => (oge.parentPath.endsWith('/lib') ? './lib/' : './') + oge.name)];
+    .filter(oge => oge.isFile() && !oge.parentPath.endsWith('/vendor')).map(oge => (oge.parentPath.endsWith('/lib') ? './lib/' : './') + oge.name)];
   assert.deepEqual(onbellekte.sort(), liste.sort());
 });
 
@@ -75,7 +75,7 @@ test('service worker ağı önce dener ve yalnızca yerel GET isteklerini karş�
       open: async () => { return { put: async (...gelen) => { yazilan = gelen; } }; },
       match: async (gelen, secenek) => {
         assert.equal(gelen, istek);
-        assert.equal(secenek.cacheName, 'not-diyagrami-v1');
+        assert.equal(secenek.cacheName, 'not-diyagrami-v2');
         assert.equal(secenek.ignoreSearch, true);
         return 'önbellek';
       },
@@ -87,6 +87,14 @@ test('service worker ağı önce dener ve yalnızca yerel GET isteklerini karş�
     return yanit;
   };
   assert.equal(await gonder(istek), agYaniti);
+  assert.deepEqual(yazilan, [istek, 'kopya']);
+  istek.url = origin + '/not-diyagrami/lib/vendor/pdf.min.mjs';
+  yazilan = null;
+  agYaniti.headers = new Headers({ 'content-type': 'text/html; charset=utf-8' });
+  await gonder(istek);
+  assert.equal(yazilan, null);
+  agYaniti.headers.set('content-type', 'text/javascript');
+  await gonder(istek);
   assert.deepEqual(yazilan, [istek, 'kopya']);
   cevrimdisi = true;
   assert.equal(await gonder(istek), 'önbellek');
